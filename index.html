@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>土豆AI用例</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script>
+// 备用加载 mammoth
+if (typeof mammoth === 'undefined') {
+  document.write('<script src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"><\/script>');
+}
+</script>
+<script>
+// 检测依赖是否加载成功
+window.addEventListener('load', function() {
+  if (typeof pdfjsLib === 'undefined') {
+    alert('PDF.js 加载失败，请检查网络连接');
+  }
+  if (typeof mammoth === 'undefined') {
+    alert('Mammoth.js 加载失败，请检查网络连接');
+  }
+});
+</script>
+<style>
+:root{--bg:#050510;--card:#0a0f1a;--border:#1a2a3a;--primary:#00f0ff;--accent:#ff00aa;--text:#e0f7ff;--text-dim:#8090a0;--success:#00ff88;--error:#ff3366}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Noto Sans SC",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.stars{position:fixed;inset:0;z-index:-3;background:#030308}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:twinkle 3s infinite}
+.star.cyan{background:var(--primary);box-shadow:0 0 6px var(--primary)}
+.star.pink{background:var(--accent);box-shadow:0 0 6px var(--accent)}
+@keyframes twinkle{0%,100%{opacity:0.3}50%{opacity:1}}
+.glow{position:fixed;z-index:-2;pointer-events:none}
+.g1{top:-10%;left:-10%;width:600px;height:600px;background:radial-gradient(circle,rgba(0,240,255,0.3),transparent 70%);animation:float 10s infinite}
+.g2{bottom:-10%;right:-10%;width:700px;height:700px;background:radial-gradient(circle,rgba(255,0,170,0.25),transparent 70%);animation:float 12s infinite}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,-30px)}}
+.scanline{position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,240,255,0.02) 2px,rgba(0,240,255,0.02) 4px)}
+.c{max-width:1400px;margin:0 auto;padding:1.5rem;position:relative;z-index:1}
+.h{text-align:center;padding:2rem 0 2.5rem}
+.l{display:inline-flex;align-items:center;gap:1rem}
+.lo{width:56px;height:56px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;box-shadow:0 0 30px rgba(0,240,255,0.5);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 30px rgba(0,240,255,0.5)}50%{box-shadow:0 0 50px rgba(0,240,255,0.8)}}
+.t{font-size:2.2rem;font-weight:900;letter-spacing:4px;background:linear-gradient(90deg,var(--primary),#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.s{color:var(--text-dim);font-size:.9rem;margin-top:.5rem}
+.tabs{display:flex;justify-content:center;gap:.5rem;margin-bottom:2rem;flex-wrap:wrap}
+.tab{padding:.8rem 1.5rem;background:rgba(10,20,30,.8);border:1px solid var(--border);border-radius:10px;color:var(--text-dim);font-size:.9rem;cursor:pointer}
+.tab:hover{border-color:var(--primary);color:var(--primary)}
+.tab.active{background:rgba(0,240,255,.15);border-color:var(--primary);color:var(--primary)}
+.tc{display:none}.tc.active{display:block}
+.cd{background:linear-gradient(145deg,rgba(10,20,35,.95),rgba(5,12,25,.98));border:1px solid var(--border);border-radius:20px;padding:1.8rem;position:relative}
+.cd::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--primary),transparent)}
+.ct{font-size:1.1rem;font-weight:600;color:var(--primary);margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid rgba(0,240,255,.15)}
+.fg{margin-bottom:1.4rem}
+.lb{display:block;font-size:.85rem;color:var(--text-dim);margin-bottom:.6rem}
+.ip,.sl,.ta{width:100%;padding:.9rem 1.1rem;background:rgba(0,15,30,.7);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:.95rem}
+.ip:focus,.sl:focus,.ta:focus{outline:none;border-color:var(--primary);box-shadow:0 0 20px rgba(0,240,255,.15)}
+.ta{min-height:140px;resize:vertical}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:600px){.r{grid-template-columns:1fr}}
+.fu{border:2px dashed var(--border);border-radius:14px;padding:2rem;text-align:center;cursor:pointer;background:rgba(0,15,30,.4);margin-bottom:1rem}
+.fu:hover{border-color:var(--primary);background:rgba(0,240,255,.05)}
+.fi{display:none}
+.ft{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.8rem}
+.tx{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .8rem;background:rgba(0,40,60,.5);border:1px solid var(--border);border-radius:8px;font-size:.8rem}
+.rx{cursor:pointer;color:var(--text-dim)}.rx:hover{color:var(--error)}
+.ipimg{max-width:100%;max-height:180px;border-radius:10px;margin-top:.8rem;display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;padding:1rem 2rem;border:none;border-radius:12px;font-family:inherit;font-size:1rem;font-weight:600;cursor:pointer}
+.bp{background:linear-gradient(135deg,var(--primary),#00a0b0);color:#000;box-shadow:0 4px 25px rgba(0,240,255,.4)}
+.bp:hover{transform:translateY(-2px)}
+.bp:disabled{opacity:.5;cursor:not-allowed}
+.bs{background:rgba(20,40,60,.6);color:var(--text);border:1px solid var(--border)}
+.bs:hover{border-color:var(--primary)}
+.blk{width:100%}
+.ld{display:none;position:absolute;inset:0;background:rgba(5,8,16,.95);border-radius:20px;align-items:center;justify-content:center;flex-direction:column;gap:1.2rem;z-index:50}
+.ld.active{display:flex}
+.sp{width:50px;height:50px;border:3px solid rgba(0,240,255,.2);border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lt{color:var(--primary);font-size:.95rem}
+.tb-wrap{max-height:500px;overflow-y:auto;border-radius:12px;border:1px solid var(--border)}
+.tb{width:100%;border-collapse:collapse;font-size:.85rem}
+.tb th{text-align:left;padding:1rem;background:rgba(0,30,50,.8);color:var(--primary);position:sticky;top:0}
+.tb td{padding:.9rem 1rem;border-bottom:1px solid rgba(0,240,255,.08);vertical-align:top}
+.tb tr:hover{background:rgba(0,240,255,.04)}
+.tag{display:inline-block;padding:.2rem .6rem;border-radius:6px;font-size:.7rem;font-weight:600}
+.p0{background:rgba(255,51,102,.2);color:#ff3366;border:1px solid rgba(255,51,102,.4)}
+.p1{background:rgba(255,170,0,.2);color:#ffaa00;border:1px solid rgba(255,170,0,.4)}
+.p2{background:rgba(0,240,255,.2);color:#00f0ff;border:1px solid rgba(0,240,255,.4)}
+.fn{background:rgba(0,255,136,.2);color:#00ff88;border:1px solid rgba(0,255,136,.3)}
+.api{background:rgba(255,0,170,.2);color:#ff00aa;border:1px solid rgba(255,0,170,.3)}
+.ui{background:rgba(0,170,255,.2);color:#00aaff;border:1px solid rgba(0,170,255,.3)}
+.bd{background:rgba(136,0,255,.2);color:#aa66ff;border:1px solid rgba(136,0,255,.3)}
+.es{text-align:center;padding:4rem 2rem;color:var(--text-dim)}
+.ei{font-size:4rem;margin-bottom:1rem;opacity:.5}
+.ex{display:flex;gap:1rem;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(0,240,255,.15)}
+.ts{position:fixed;bottom:2rem;right:2rem;padding:1rem 1.8rem;background:rgba(10,25,40,.95);border:1px solid var(--border);border-radius:12px;transform:translateY(120%);opacity:0;transition:all .4s;z-index:1000}
+.ts.show{transform:translateY(0);opacity:1}
+.ts.suc{border-color:var(--success)}
+.ts.err{border-color:var(--error)}
+.hs{margin-bottom:2rem}
+.ht{color:var(--primary);font-size:1.1rem;margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border)}
+.hc{color:var(--text-dim);line-height:1.9;font-size:.9rem}
+.hc a{color:var(--primary)}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="glow g1"></div>
+<div class="glow g2"></div>
+<div class="scanline"></div>
+<div class="c">
+<header class="h"><div class="l"><div class="lo">🥔</div><div><h1 class="t">土豆AI用例</h1><p class="s">AI 智能测试用例生成系统</p></div></div></header>
+<nav class="tabs">
+<button class="tab active" data-tab="gen">⚡ 生成测试用例</button>
+<button class="tab" data-tab="res">📋 查看结果</button>
+<button class="tab" data-tab="api">🔑 API配置教程</button>
+<button class="tab" data-tab="help">❓ 使用帮助</button>
+</nav>
+<section id="gen" class="tc active">
+<div class="cd">
+<div class="ct">📤 输入配置</div>
+<div class="fg"><label class="lb">AI 提供商</label><div class="r"><select id="aiProvider" class="sl"><option value="deepseek">DeepSeek (推荐)</option><option value="openai">OpenAI</option><option value="anthropic">Claude</option><option value="custom">自定义接口</option></select><input type="text" id="apiEndpoint" class="ip" placeholder="自定义API地址(可选)"></div></div>
+<div class="fg"><label class="lb">🔐 API 密钥</label><input type="password" id="apiKey" class="ip" placeholder="请输入您的 API Key"></div>
+<div class="fg"><label class="lb">📁 上传文件 (支持 PDF/图片/.docx) <small style="color:var(--accent)">注意：.doc旧版Word请先转为.docx或直接粘贴内容</small></label><div class="fu" id="fu"><div style="font-size:2rem">📂</div><div style="color:var(--text-dim)">点击或拖拽文件到此处</div></div><input type="file" id="fi" class="fi" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple><div class="ft" id="ft"></div><img id="ipimg" class="ipimg"></div>
+<div class="fg"><label class="lb">📝 需求描述</label><textarea id="reqText" class="ta" placeholder="请输入测试需求描述，或上传文件让AI自动分析..."></textarea></div>
+<button id="genBtn" class="btn bp blk">🚀 开始生成测试用例</button>
+<div class="ld" id="ld"><div class="sp"></div><div class="lt" id="lt">处理中...</div></div>
+</div>
+</section>
+<section id="res" class="tc">
+<div class="cd">
+<div class="ct">📊 生成结果 <span id="rc" style="color:var(--text-dim);margin-left:.5rem">(0条)</span></div>
+<div id="rs"><div class="es"><div class="ei">💡</div><div>暂无生成结果</div></div></div>
+<div class="ex" id="ex" style="display:none"><button class="btn bp" id="exm">🧠 导出 XMind</button><button class="btn bs" id="exj">📄 导出 JSON</button><button class="btn bs" id="cp">📋 复制结果</button></div>
+</div>
+</section>
+<section id="api" class="tc"><div class="cd"><div class="ct">🔑 API 配置教程</div><div class="hs"><div class="ht">DeepSeek</div><div class="hc">1. 访问 platform.deepseek.com<br>2. 创建 API Key<br>3. 粘贴到上方</div></div><div class="hs"><div class="ht">OpenAI</div><div class="hc">1. 访问 platform.openai.com<br>2. 创建 Secret Key<br>3. 粘贴到上方</div></div><div class="hs"><div class="ht">Claude</div><div class="hc">1. 访问 console.anthropic.com<br>2. 创建 API Key<br>3. 粘贴到上方</div></div></div></section>
+<section id="help" class="tc"><div class="cd"><div class="ct">❓ 使用帮助</div><div class="hs"><div class="ht">使用步骤</div><div class="hc">1. 选择AI提供商，输入API Key<br>2. 上传文档或输入需求<br>3. 点击生成<br>4. 导出XMind或JSON</div></div><div class="hs"><div class="ht">测试类型</div><div class="hc"><span class="tag fn">功能</span> 验证功能<br><span class="tag api">接口</span> 验证API<br><span class="tag ui">UI</span> 验证界面<br><span class="tag bd">边界</span> 验证边界</div></div></div></section>
+</div>
+<div class="ts" id="ts"></div>
+<script src="app.js"></script>
+</body>
+</html>
